@@ -1,6 +1,8 @@
 from scapy.all import *
+from scapy.layers.inet import UDP
 
-MY_IP = "1.2.3.4" # change to wanted IP
+MY_IP = "192.168.20.1"  # change to wanted IP
+SERVER_PORT = 12345
 
 
 def my_fil(p):
@@ -9,7 +11,8 @@ def my_fil(p):
     :param p: the packe to filter
     :return: True if fits, False otherwise
     """
-    return IP in p and p[IP].src == MY_IP and p[IP].dst == MY_IP and UDP in p
+    return IP in p and UDP in p and p[UDP].dport == SERVER_PORT
+
 
 def print_secret(p):
     """
@@ -19,10 +22,11 @@ def print_secret(p):
     """
     msg = p[UDP].sport
     msg = chr(msg)
-    print(msg, end="")
+    print(msg, end="", flush=True)
+
 
 def main():
-    p = sniff(lfilter= my_fil, prn= print_secret)
+    sniff(iface=conf.loopback_name, lfilter=my_fil, prn=print_secret)
 
 
 if __name__ == "__main__":
